@@ -1,13 +1,16 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>人大附中 · 2012 上半年 | 校园漫游</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script></head>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script></head>
 <body>
 <canvas id="view" aria-label="3D campus"></canvas>
 <main id="hud">
-<header class="panel"><img class="seal" alt="人大附中校徽" src="assets/seal.png"><div><strong>人大附中 <em>2012 上半年</em></strong><small>北京 · 中关村大街 37 号</small></div><div class="split"><button id="rostrum" title="查看操场北侧主席台">主席台</button></div></header>
-<div id="tools" class="panel"><button id="sun">☀　晴朗午后</button><button id="blur" title="移轴景深">移轴</button><button id="shadow" title="4K 阴影">4K</button><button id="help" title="操作说明">?</button></div>
-<section id="instructions" class="panel" hidden><b>校园漫游　/　Controls</b><p>拖动转向 · 双击锁定鼠标 · Esc 释放<br>W A S D 移动 · Shift 加速 · 空格跳跃<br>F 切换步行 / 飞行 · 滚轮前进后退<br>飞行时 Q / E 升降 · Z / X 翻滚<br>1 – 9 切换视角 · H 隐藏界面<br>点选建筑查看资料</p><small>依据历史影像复原，部分细节为推定。<br>© OpenStreetMap contributors · ODbL</small></section>
-<section id="info" class="panel" hidden><button id="close">×</button><strong id="name"></strong><p id="desc"></p></section>
+<header class="panel"><img class="seal" alt="人大附中校徽" src="assets/seal.png"><div><strong>人大附中 <em>2012 上半年</em></strong><small>北京 · 中关村大街 37 号</small></div></header>
+<div id="quick" class="panel"><button id="locate" aria-label="显示小地图" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg></button><button id="settings" aria-label="显示设置" aria-expanded="false">设置</button></div>
+<div id="tools" class="panel"><button id="sun">☀　晴朗午后</button><button id="blur" title="移轴景深">移轴</button><button id="shadow" title="4K 阴影">4K</button><button id="help" aria-label="操作说明" title="操作说明">?</button></div>
+<section id="instructions" class="panel" hidden><b>校园漫游</b><button id="dismiss" aria-label="关闭操作说明">×</button><p class="gestures">单指拖动环视，双指捏合缩放<br>左侧摇杆移动，右侧按钮切换步行和飞行<br>飞行时长按 ↑ 或 ↓ 升降<br>轻触建筑查看资料，左右滑动底栏选择视角</p><p class="keys">拖动转向 · 双击锁定鼠标 · Esc 释放<br>W A S D 移动 · Shift 加速 · 空格跳跃<br>F 切换步行 / 飞行 · 滚轮前进后退<br>飞行时 Q / E 升降 · Z / X 翻滚<br>1 – 9 切换视角 · H 隐藏界面<br>点选建筑查看资料</p><small>依据历史影像复原，部分细节为推定。<br>© OpenStreetMap contributors · ODbL</small></section>
+<section id="info" class="panel" hidden><button id="close" aria-label="关闭建筑资料">×</button><strong id="name"></strong><p id="desc"></p></section>
 <aside class="panel"><div><span id="place">全景</span><span> N ↑</span></div><canvas id="map" width="540" height="240"></canvas></aside>
+<div id="stick" aria-label="移动摇杆"><span></span></div>
+<div id="lift" class="panel"><button id="up" aria-label="上升">↑</button><button id="down" aria-label="下降">↓</button></div>
 <footer><nav class="panel" id="views"></nav><div class="panel" id="hint"><button id="mode">F　飞行</button><span>拖动环视　·　WASD 移动　·　H 隐藏</span></div></footer>
 </main><div id="load"><b>人大附中　2012 上半年</b><span>正在准备校园模型 · 约 45 MB</span></div>
 <script type="module">
