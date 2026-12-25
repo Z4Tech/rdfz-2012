@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>人大附中 · 2012 上半年 | 校园漫游</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script></head>
+<body>
+<canvas id="view" aria-label="3D campus"></canvas>
+<main id="hud">
+<header class="panel"><img class="seal" alt="人大附中校徽" src="assets/seal.png"><div><strong>人大附中 <em>2012 上半年</em></strong><small>北京 · 中关村大街 37 号</small></div><div class="split"><button id="rostrum" title="查看操场北侧主席台">主席台</button></div></header>
+<div id="tools" class="panel"><button id="sun">☀　晴朗午后</button><button id="blur" title="移轴景深">移轴</button><button id="shadow" title="4K 阴影">4K</button><button id="help" title="操作说明">?</button></div>
+<section id="instructions" class="panel" hidden><b>校园漫游　/　Controls</b><p>拖动转向 · 双击锁定鼠标 · Esc 释放<br>W A S D 移动 · Shift 加速 · 空格跳跃<br>F 切换步行 / 飞行 · 滚轮前进后退<br>飞行时 Q / E 升降 · Z / X 翻滚<br>1 – 9 切换视角 · H 隐藏界面<br>点选建筑查看资料</p><small>依据历史影像复原，部分细节为推定。<br>© OpenStreetMap contributors · ODbL</small></section>
+<section id="info" class="panel" hidden><button id="close">×</button><strong id="name"></strong><p id="desc"></p></section>
+<aside class="panel"><div><span id="place">全景</span><span> N ↑</span></div><canvas id="map" width="540" height="240"></canvas></aside>
+<footer><nav class="panel" id="views"></nav><div class="panel" id="hint"><button id="mode">F　飞行</button><span>拖动环视　·　WASD 移动　·　H 隐藏</span></div></footer>
+</main><div id="load"><b>人大附中　2012 上半年</b><span>正在准备校园模型 · 约 45 MB</span></div>
+<script type="module">
+import('./viewer.js').catch(error=>{
+ console.error(error)
+ const load=document.querySelector('#load')
+ load.hidden=false
+ load.querySelector('span').textContent='载入失败，请检查网络和浏览器的 WebGL 2 支持。'
+ const retry=document.createElement('button')
+ retry.textContent='重新加载'
+ retry.onclick=()=>location.reload()
+ load.appendChild(retry)
+})
+</script></body></html>
