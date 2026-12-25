@@ -12,23 +12,28 @@
 <div id="stick" aria-label="移动摇杆"><span></span></div>
 <div id="lift" class="panel"><button id="up" aria-label="上升">↑</button><button id="down" aria-label="下降">↓</button></div>
 <footer><nav class="panel" id="views"></nav><div class="panel" id="hint"><button id="mode">F　飞行</button><span>拖动环视　·　WASD 移动　·　H 隐藏</span></div></footer>
-</main><div id="load" role="status"><img src="assets/preview.jpg" alt="校园全景" style="max-width:min(86vw,480px);max-height:42vh;border-radius:14px;object-fit:contain"><b>人大附中　2012 上半年</b><span>正在启动校园 …</span><div id="recovery" hidden><button id="again" class="on">重试轻量版</button>　<a href="assets/preview.jpg" style="color:#245647">查看全景图</a></div><noscript>请开启 JavaScript 后重新加载。</noscript></div>
+</main><div id="load" role="status"><b>人大附中　2012 上半年</b><progress id="download" aria-label="校园加载进度" max="1" data-bytes="46953444" style="width:min(78vw,350px);height:12px;accent-color:#245647;justify-self:center"></progress><span style="letter-spacing:0.5px;font-variant-numeric:tabular-nums">正在启动校园 …</span><div id="recovery" hidden><button id="again" class="on">重新加载</button>　<a href="assets/preview.jpg" style="color:#245647">查看全景图</a></div><noscript>请开启 JavaScript 后重新加载。</noscript></div>
 <script>// Keep the status and recovery UI available even if the engine cannot start.
 (function(){
  var el=document.getElementById('load'),msg=el.querySelector('span'),recovery=document.getElementById('recovery')
+ var bar=document.getElementById("download")
  var timer,stage='启动三维引擎',ready=false
  function fail(message){
   clearTimeout(timer)
+  bar.hidden=true
   el.hidden=false
   msg.textContent=message
   recovery.hidden=false
  }
- function update(text,phase){
+ function update(text,phase,fraction){
+  bar.hidden=false
+  if(typeof fraction==='number')bar.value=fraction
+  else bar.removeAttribute('value')
   stage=phase||stage
   msg.textContent=text
   recovery.hidden=true
   clearTimeout(timer)
-  timer=setTimeout(function(){fail(stage+'耗时较长，可继续等待或重试。')},25000)
+  timer=setTimeout(function(){msg.textContent=text+'　可继续等待或重试';recovery.hidden=false},25000)
  }
  window.campusBoot={
   update:update,
@@ -39,16 +44,16 @@
   done:function(){ready=true;clearTimeout(timer);el.hidden=true}
  }
  document.getElementById('again').onclick=function(){
-  location.replace(location.pathname+'?lite=1&retry='+Date.now()+location.hash)
+  location.replace(location.pathname+'?retry='+Date.now()+location.hash)
  }
  document.getElementById('view').addEventListener('webglcontextlost',function(e){
   e.preventDefault()
-  fail('浏览器释放了图形内存，请重新加载轻量版。')
+  fail('浏览器释放了图形内存，请重新加载。')
  })
  var js=document.createElement('script')
  js.onerror=function(){fail('三维引擎下载失败，请重试或查看校园全景。')}
  js.onload=function(){if(!ready&&!window.campusStarted)fail('此浏览器无法执行三维脚本，请用 Safari 或 Chrome 打开。')}
- js.src='campus.js?v=13aed675cac7'+(location.search.indexOf('retry=')>=0?'&r='+Date.now():'')
+ js.src='campus.js?v=91d35a30773f'+(location.search.indexOf('retry=')>=0?'&r='+Date.now():'')
  update('正在启动三维引擎 …')
  document.body.appendChild(js)
 })()
