@@ -4,7 +4,7 @@ export const b2t=(x,y,z=0)=>new T.Vector3(x,z,-y)
 const angle=5.5*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle)
 export const grid=(x,y,z=0)=>b2t(x*c-y*s,x*s+y*c,z)
 export const local=p=>[p.x*c-p.z*s,-p.x*s-p.z*c]
-export async function grove(scene,trees,features){
+export async function grove(scene,trees,features,lite=false){
  let seed=39
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  const sprig=await new T.TextureLoader().loadAsync('assets/sprig.png')
@@ -16,13 +16,13 @@ export async function grove(scene,trees,features){
  for(let i=0;i<4;i++)normals.setXYZ(i,(i%2-.5)*.65,.54,.77)
  const leaves=new T.InstancedMesh(sheet,new T.MeshLambertMaterial({
   map:sprig,side:T.DoubleSide,alphaTest:.2,alphaToCoverage:true
- }),trees.length*158)
+ }),trees.length*(lite?52:158))
  // Diffuse transmission keeps backlit clusters legible from the avenue.
  leaves.material.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
    'outgoingLight += diffuseColor.rgb * vec3(.14,.16,.105) * min(1.,length(ambientLightColor)+.62);\n#include <opaque_fragment>')
  }
- const wood=new T.InstancedMesh(new T.CylinderGeometry(.57,1,1,7),new T.MeshStandardMaterial({roughness:1}),trees.length*26)
+ const wood=new T.InstancedMesh(new T.CylinderGeometry(.57,1,1,7),new T.MeshStandardMaterial({roughness:1}),trees.length*(lite?17:26))
  const bark=document.createElement('canvas');bark.width=bark.height=256
  const bc=bark.getContext('2d');bc.fillStyle='#d5c5b7';bc.fillRect(0,0,256,256)
  for(let i=0;i<3200;i++){
@@ -40,7 +40,7 @@ export async function grove(scene,trees,features){
   shade.push(value,value,value*.91)
  }
  coreGeo.setAttribute('color',new T.Float32BufferAttribute(shade,3))
- const core=new T.InstancedMesh(coreGeo,new T.MeshLambertMaterial({vertexColors:true}),trees.length*14)
+ const core=new T.InstancedMesh(coreGeo,new T.MeshLambertMaterial({vertexColors:true}),trees.length*(lite?8:14))
  for(const obj of [core,wood,leaves]){obj.count=0;obj.castShadow=obj.receiveShadow=true;scene.add(obj)}
  const matrix=new T.Matrix4(),quat=new T.Quaternion(),dim=new T.Vector3(),Y=b2t(0,0,1)
  function add(mesh,p,q,w,h,d,col){
@@ -51,8 +51,8 @@ export async function grove(scene,trees,features){
   const axis=b.clone().sub(a),len=axis.length()
   add(wood,a.clone().lerp(b,.5),quat.setFromUnitVectors(Y,axis.normalize()),r,len,r,new T.Color(0x755a46).multiplyScalar(.6+.8*rnd()))
  }
- const tex=document.createElement('canvas');tex.width=3072;tex.height=1728
- const ctx=tex.getContext('2d');ctx.setTransform(4,0,0,-4,1536,864)
+ const tex=document.createElement('canvas');tex.width=lite?1024:3072;tex.height=lite?576:1728
+ const ctx=tex.getContext('2d');ctx.setTransform(tex.width/768,0,0,-tex.width/768,tex.width/2,tex.height/2)
  for(const radius of [16,4]){
   ctx.filter='blur('+radius+'px)';ctx.fillStyle='rgba(15,29,28,.53)'
   for(const f of features.filter(f=>['building','context'].includes(f.kind)&&!f.variant)){
@@ -69,7 +69,7 @@ export async function grove(scene,trees,features){
   const trunk=r*(shrub?.045:pine?.083:.067),bend=(rnd()-.5)*trunk*2
   const fork=grid(x+bend,y,h*(pine?.24:.32)),tip=grid(x,y,h*(pine?.91:.73))
   limb(p,fork,trunk);limb(fork,tip,trunk*.71)
-  const count=pine?14:shrub?7:11,phase=rnd()*6.283
+  const count=lite?(pine?8:shrub?4:7):pine?14:shrub?7:11,phase=rnd()*6.283
   for(let i=0;i<count;i++){
    const v=(i+.5)/count,a=phase+i*2.39996
    const d=r*(pine?.69*(1-v)+.07:Math.sqrt(1-v*v)*(.53+rnd()*.29))
@@ -81,12 +81,12 @@ export async function grove(scene,trees,features){
    const size=r*(pine?.49-.27*v:shrub?.48:.39+.14*rnd())
    const tint=color.clone().multiplyScalar(.6+.69*v+.21*rnd())
    add(core,center,quat.setFromAxisAngle(Y,a),size*.48,size*(shrub?.31:.55),size*.47,tint)
-   const n=pine?11:14
+   const n=lite?5:pine?11:14
    for(let j=0;j<n;j++){
     const b=a+j*2.4,t=2*(j+.5)/n-1,rr=Math.sqrt(1-t*t)*size*(.72+.36*rnd())
     const loc=center.clone().add(grid(Math.cos(b)*rr,Math.sin(b)*rr,size*t*(shrub?.57:.92)))
     const q=quat.setFromEuler(new T.Euler(-t*1.25+(rnd()-.5)*.75,Math.PI/2-b-.096,rnd()*6.28,'YXZ'))
-    const w=size*(1.08+rnd()*.76)
+    const w=size*(1.08+rnd()*.76)*(lite?1.25:1)
     add(leaves,loc,q,w,w*(.76+rnd()*.42),1,tint.clone().multiplyScalar((1.72+.37*t)*(.81+rnd()*.57)))
    }
   }
@@ -99,7 +99,7 @@ export async function grove(scene,trees,features){
   for(let i=0;i<(idx?idx.count:attr.count);i+=3){
    const tri=new T.Triangle(get(i),get(i+1),get(i+2))
    if(tri.getNormal(new T.Vector3()).y<.8)continue
-   const amount=Math.floor(tri.getArea()*20)
+   const amount=Math.floor(tri.getArea()*(lite?4:20))
    for(let j=0;j<amount;j++){
     let u=rnd(),v=rnd();if(u+v>1){u=1-u;v=1-v}
     const pt=tri.a.clone().multiplyScalar(1-u-v).addScaledVector(tri.b,u).addScaledVector(tri.c,v)
@@ -110,7 +110,7 @@ export async function grove(scene,trees,features){
  const ao=new T.Mesh(new T.PlaneGeometry(768,432),new T.MeshBasicMaterial({map:new T.CanvasTexture(tex),transparent:true,depthWrite:false}))
  ao.rotation.x=-Math.PI/2;ao.position.y=.134;scene.add(ao)
 }
-export function lights(scene,renderer,model){
+export function lights(scene,renderer,model,lite=false){
  const sky=new Sky();sky.scale.setScalar(1500);scene.add(sky)
  const u=sky.material.uniforms
  u.turbidity.value=5;u.rayleigh.value=1.4;u.mieCoefficient.value=.004
@@ -118,8 +118,8 @@ export function lights(scene,renderer,model){
  scene.add(sun,fill);sun.castShadow=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
  const sh=sun.shadow
  Object.assign(sh.camera,{left:-345,right:345,top:225,bottom:-225,near:1,far:1350});sh.camera.updateProjectionMatrix()
- sh.mapSize.setScalar(4096);sh.bias=-.000065;sh.normalBias=.11
- const pm=new T.PMREMGenerator(renderer),env=new T.Scene();env.add(sky.clone())
+ sh.mapSize.setScalar(lite?1024:4096);sh.bias=-.000065;sh.normalBias=.11
+ const pm=lite?null:new T.PMREMGenerator(renderer),env=new T.Scene();env.add(sky.clone())
  let old
  const stadium=[]
  for(const x of [-219,-70])for(const y of [-49,34]){
@@ -147,7 +147,7 @@ export function lights(scene,renderer,model){
   const dir=[grid(-.66,-1.05,1.02),grid(-1,-.41,.32),grid(.5,-.85,.17)][i].normalize()
   u.sunPosition.value.copy(dir);u.rayleigh.value=[1.4,2.6,1][i]
   env.children[0].material.uniforms.sunPosition.value.copy(dir)
-  old?.dispose();old=pm.fromScene(env,.05,1,2200);scene.environment=old.texture
+  if(pm){old?.dispose();old=pm.fromScene(env,.05,1,2200);scene.environment=old.texture}
   scene.environmentIntensity=[.057,.043,.014][i]
   sun.position.copy(dir.multiplyScalar(690));sun.color.setHex([0xffe8c2,0xffad68,0x9abefa][i]);sun.intensity=[3.7,3.46,.78][i]
   fill.color.setHex([0xd2e6ff,0xe3cced,0x7c9ade][i]);fill.intensity=[1.03,.7,.86][i]

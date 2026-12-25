@@ -3,20 +3,16 @@ import {GLTFLoader} from './vendor/three/examples/jsm/loaders/GLTFLoader.js'
 import {b2t,grid,local,grove,lights} from './environment.js'
 const $=id=>document.getElementById(id),canvas=$('view'),scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,2400)
 const compact=matchMedia('(pointer:coarse), (max-width:760px)')
-const touch=compact.matches
-const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:!touch})
+const touch=compact.matches||navigator.maxTouchPoints>1||location.search.includes('lite=1')
+const renderer=new T.WebGLRenderer({canvas,antialias:!touch,preserveDrawingBuffer:!touch})
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.99
 const json=n=>fetch('assets/'+n+'.json').then(r=>r.json())
-const [glb,plan,vegetation,walls,fences]=await Promise.all([new GLTFLoader().loadAsync('assets/rdfz_2012_campus.glb',e=>{
- const progress=e.total?Math.min(100,Math.round(e.loaded*100/e.total)):0
- document.querySelector('#load span').textContent=progress===100?'正在绘制校园 …':progress?'正在下载校园模型 · '+progress+'%':'正在下载校园模型 · '+(e.loaded/1048576).toFixed(1)+' MB'
-}),json('site_master_2012'),json('trees_2012'),json('collision'),json('fences')])
+const [glb,plan,vegetation,walls,fences]=await Promise.all([new GLTFLoader().loadAsync('assets/rdfz_2012_campus.glb'),json('site_master_2012'),json('trees_2012'),json('collision'),json('fences')])
 walls.push(...fences)
 const model=glb.scene;scene.add(model)
-await grove(scene,vegetation.trees,plan.features)
-if(touch)scene.traverse(o=>{if(o.isDirectionalLight)o.shadow.mapSize.setScalar(2048)})
-else $('shadow').classList.add('on')
-const light=lights(scene,renderer,model)
+await grove(scene,vegetation.trees,plan.features,touch)
+if(!touch) $('shadow').classList.add('on')
+const light=lights(scene,renderer,model,touch)
 let day=0,fly=true,dof=null,dirty=true,index=0,pitch=0,yaw=0,roll=0,jump=0,vy=0
 const held=new Set()
 const presets=[
@@ -112,7 +108,7 @@ function centerSelection(){
  if(item)row.scrollLeft+=item.getBoundingClientRect().left+item.offsetWidth/2-innerWidth/2
 }
 function resize(){
- const ratio=Math.min(devicePixelRatio,touch?Math.min(1.5,Math.sqrt(850000/(innerWidth*innerHeight))):1.6)
+ const ratio=Math.min(devicePixelRatio,touch?Math.min(1.5,Math.sqrt(650000/(innerWidth*innerHeight))):1.6)
  renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight,false)
  first.setSize(canvas.width,canvas.height);second.setSize(canvas.width,canvas.height)
  cam.aspect=innerWidth/innerHeight;frame();centerSelection()
@@ -177,7 +173,7 @@ $('sun').onclick=()=>{day=(day+1)%3;light(day);$('sun').textContent=['☀　晴�
 $('blur').onclick=()=>{dof=!$('blur').classList.contains('on');dirty=true}
 $('shadow').onclick=()=>{
  const on=$('shadow').classList.toggle('on')
- scene.traverse(o=>{if(o.isDirectionalLight){const s=o.shadow;s.map?.dispose();s.map=null;s.mapSize.setScalar(on?4096:2048)}})
+ scene.traverse(o=>{if(o.isDirectionalLight){const s=o.shadow;s.map?.dispose();s.map=null;s.mapSize.setScalar(on?4096:touch?1024:2048)}})
  renderer.shadowMap.needsUpdate=true;dirty=true
 }
 $('mode').onclick=()=>mode(!fly)
